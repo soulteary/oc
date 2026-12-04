@@ -17,7 +17,10 @@
 package ioutils_test
 
 import (
+	"errors"
 	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
@@ -40,6 +43,65 @@ func (s *MySuite) TestIoutils(c *C) {
 	status, err := ioutils.IsDirEmpty(path)
 	c.Assert(err, IsNil)
 	c.Assert(status, Equals, true)
+}
+
+func TestFTWCallbackSkipsAndStops(t *testing.T) {
+	root := t.TempDir()
+	for _, rel := range []string{"discard/inside", "ignored", "seen/visible"} {
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	stop := errors.New("stop walk")
+	for _, tc := range []struct {
+		name string
+		stop bool
+		want []string
+	}{
+		{name: "continue past skipped entries", want: []string{".", "discard", "ignored", "seen", "seen/visible"}},
+		{name: "stop on callback error", stop: true, want: []string{".", "discard", "ignored"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var visited []string
+			err := ioutils.FTW(root, func(path string, _ os.FileInfo, err error) error {
+				if err != nil {
+					return err
+				}
+				rel, err := filepath.Rel(root, path)
+				if err != nil {
+					return err
+				}
+				rel = filepath.ToSlash(rel)
+				visited = append(visited, rel)
+				switch rel {
+				case "discard":
+					return ioutils.ErrSkipDir
+				case "ignored":
+					if tc.stop {
+						return stop
+					}
+					return ioutils.ErrSkipFile
+				default:
+					return nil
+				}
+			})
+			if tc.stop {
+				if !errors.Is(err, stop) {
+					t.Fatalf("FTW error = %v, want %v", err, stop)
+				}
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(visited, tc.want) {
+				t.Errorf("visited %v, want %v", visited, tc.want)
+			}
+		})
+	}
 }
 
 // Test for ParseDurationTime. Validates the returned value

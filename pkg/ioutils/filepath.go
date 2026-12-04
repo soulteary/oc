@@ -126,18 +126,11 @@ func walk(path string, info os.FileInfo, walkFn FTWFunc) error {
 	}
 	for _, fileInfo := range fis {
 		filename := filepath.Join(path, fileInfo.Name())
-		if err != nil {
-			if err = walkFn(filename, fileInfo, err); err != nil && err != ErrSkipDir && err != ErrSkipFile {
-				return err
+		if err := walk(filename, fileInfo, walkFn); err != nil {
+			if err == ErrSkipDir || err == ErrSkipFile {
+				return nil
 			}
-		} else {
-			err = walk(filename, fileInfo, walkFn)
-			if err != nil {
-				if err == ErrSkipDir || err == ErrSkipFile {
-					return nil
-				}
-				return err
-			}
+			return err
 		}
 	}
 	return nil
