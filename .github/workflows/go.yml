@@ -16,6 +16,9 @@ on:
 permissions:
   contents: read
 
+env:
+  LEGACY_CONSOLE_FIXTURE: github.com/soulteary/otterio@v0.0.0-20261008035209-6f6d0835ddff
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -256,7 +259,7 @@ jobs:
         run: |
           # Protocol patches target this historical source, independently of
           # the current client dependency and native server regressions above.
-          fixture=$(go mod download -json github.com/soulteary/otterio@v0.0.0-20261008035209-6f6d0835ddff | python3 -c 'import json,sys; print(json.load(sys.stdin)["Dir"])')
+          fixture=$(go mod download -json "$LEGACY_CONSOLE_FIXTURE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["Dir"])')
           cp -R "$fixture" "$RUNNER_TEMP/otterio-console-legacy-source"
           chmod -R u+w "$RUNNER_TEMP/otterio-console-legacy-source"
           cd "$RUNNER_TEMP/otterio-console-legacy-source"
@@ -314,43 +317,11 @@ jobs:
             --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
             --server-patch buildscripts/console-server-base.patch \
             --output "$RUNNER_TEMP/console-base-object-integration.json"
-      - name: Build base with version authorization and conditional IAM
+      - name: Verify standalone console features
+        if: matrix.os != 'macos-latest' || matrix.cgo != '1'
+        uses: ./.github/actions/console-features-integration
         env:
-          GOTOOLCHAIN: local
           CGO_ENABLED: ${{ matrix.cgo }}
-        run: |
-          cp -R "$RUNNER_TEMP/otterio-console-base-source" "$RUNNER_TEMP/otterio-console-features-source"
-          cd "$RUNNER_TEMP/otterio-console-features-source"
-          git apply --check "$GITHUB_WORKSPACE/buildscripts/console-features-server.patch"
-          git apply "$GITHUB_WORKSPACE/buildscripts/console-features-server.patch"
-          git apply --check "$GITHUB_WORKSPACE/buildscripts/console-iam-bindings.patch"
-          git apply "$GITHUB_WORKSPACE/buildscripts/console-iam-bindings.patch"
-          go test -mod=readonly ./cmd -run '^TestConsoleVersionAuthorization|^TestConsoleIAM' -count=1
-          go test -mod=readonly ./pkg/iam/policy ./pkg/bucket/policy -count=1
-          if [[ "$CGO_ENABLED" == "1" ]]; then
-            go test -mod=readonly -race ./cmd -run '^TestConsoleVersionAuthorization|^TestConsoleIAM' -count=1
-          fi
-          go build -mod=readonly -trimpath -o "$RUNNER_TEMP/otterio-console-features" .
-      - name: Verify all five console features without lifecycle storage
-        run: |
-          python3 buildscripts/test-console-integration.py \
-            --cli "$RUNNER_TEMP/oc" --console "$RUNNER_TEMP/oc-console" \
-            --server "$RUNNER_TEMP/otterio-console-features" --features --version-copy \
-            --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
-            --server-patch buildscripts/console-server-base.patch \
-            --server-patch buildscripts/console-features-server.patch \
-            --server-patch buildscripts/console-iam-bindings.patch \
-            --output "$RUNNER_TEMP/console-base-features-integration.json"
-      - name: Verify independent native IAM users over HTTPS
-        run: |
-          python3 buildscripts/test-console-integration.py \
-            --cli "$RUNNER_TEMP/oc" --console "$RUNNER_TEMP/oc-console" \
-            --server "$RUNNER_TEMP/otterio-console-features" --native --expect-relationship-unsupported \
-            --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
-            --server-patch buildscripts/console-server-base.patch \
-            --server-patch buildscripts/console-features-server.patch \
-            --server-patch buildscripts/console-iam-bindings.patch \
-            --output "$RUNNER_TEMP/console-native-https-integration.json"
       - name: Build the independent base storage and mandatory hardening composition
         env:
           GOTOOLCHAIN: local
@@ -437,7 +408,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: core-integration-${{ matrix.os }}-cgo-${{ matrix.cgo }}
+          name: core-integration-${{ matrix.os }}-cgo-${{ matrix.cgo }}${{ matrix.os == 'macos-latest' && matrix.cgo == '1' && '-part-core' || '' }}
           path: |
             ${{ runner.temp }}/console-real-protocols.json
             ${{ runner.temp }}/core-integration.json
@@ -456,6 +427,58 @@ jobs:
             ${{ runner.temp }}/console-combined-features-integration.json
             ${{ runner.temp }}/console-combined-settings-object-integration.json
             ${{ runner.temp }}/console-combined-lifecycle-integration.json
+
+  core-integration-macos-features:
+    name: OC standalone console features on macos-latest (cgo=1)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      CGO_ENABLED: '1'
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: ./.github/actions/go-cache
+        with:
+          build-scope: core-cgo1-trimpath-features
+      - name: Build OC and the local console
+        run: |
+          go mod download
+          go build -mod=readonly -trimpath -o "$RUNNER_TEMP/oc" .
+          go build -mod=readonly -trimpath -o "$RUNNER_TEMP/oc-console" ./cmd/oc-console
+      - name: Prepare the fixed legacy base for standalone features
+        run: |
+          fixture=$(go mod download -json "$LEGACY_CONSOLE_FIXTURE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["Dir"])')
+          cp -R "$fixture" "$RUNNER_TEMP/otterio-console-base-source"
+          chmod -R u+w "$RUNNER_TEMP/otterio-console-base-source"
+          cd "$RUNNER_TEMP/otterio-console-base-source"
+          git apply --check "$GITHUB_WORKSPACE/buildscripts/console-server-base.patch"
+          git apply "$GITHUB_WORKSPACE/buildscripts/console-server-base.patch"
+      - name: Verify standalone console features
+        uses: ./.github/actions/console-features-integration
+      - name: Upload standalone compatibility results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-integration-macos-latest-cgo-1-part-features
+          path: |
+            ${{ runner.temp }}/console-base-features-integration.json
+            ${{ runner.temp }}/console-native-https-integration.json
+
+  core-integration-macos-report:
+    name: Assemble macOS cgo=1 compatibility results
+    needs: [core-integration, core-integration-macos-features]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: core-integration-macos-latest-cgo-1
+          pattern: core-integration-macos-latest-cgo-1-part-*
 
   inventory:
     name: Binary dependency inventory
