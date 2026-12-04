@@ -1,0 +1,44 @@
+name: Verify standalone console features
+description: Build and test the legacy base with its feature and IAM patches
+runs:
+  using: composite
+  steps:
+    - name: Build base with version authorization and conditional IAM
+      env:
+        GOTOOLCHAIN: local
+      shell: bash
+      run: |
+        cp -R "$RUNNER_TEMP/otterio-console-base-source" "$RUNNER_TEMP/otterio-console-features-source"
+        cd "$RUNNER_TEMP/otterio-console-features-source"
+        git apply --check "$GITHUB_WORKSPACE/buildscripts/console-features-server.patch"
+        git apply "$GITHUB_WORKSPACE/buildscripts/console-features-server.patch"
+        git apply --check "$GITHUB_WORKSPACE/buildscripts/console-iam-bindings.patch"
+        git apply "$GITHUB_WORKSPACE/buildscripts/console-iam-bindings.patch"
+        go test -mod=readonly ./cmd -run '^TestConsoleVersionAuthorization|^TestConsoleIAM' -count=1
+        go test -mod=readonly ./pkg/iam/policy ./pkg/bucket/policy -count=1
+        if [[ "$CGO_ENABLED" == "1" ]]; then
+          go test -mod=readonly -race ./cmd -run '^TestConsoleVersionAuthorization|^TestConsoleIAM' -count=1
+        fi
+        go build -mod=readonly -trimpath -o "$RUNNER_TEMP/otterio-console-features" .
+    - name: Verify all five console features without lifecycle storage
+      shell: bash
+      run: |
+        python3 buildscripts/test-console-integration.py \
+          --cli "$RUNNER_TEMP/oc" --console "$RUNNER_TEMP/oc-console" \
+          --server "$RUNNER_TEMP/otterio-console-features" --features --version-copy \
+          --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
+          --server-patch buildscripts/console-server-base.patch \
+          --server-patch buildscripts/console-features-server.patch \
+          --server-patch buildscripts/console-iam-bindings.patch \
+          --output "$RUNNER_TEMP/console-base-features-integration.json"
+    - name: Verify independent native IAM users over HTTPS
+      shell: bash
+      run: |
+        python3 buildscripts/test-console-integration.py \
+          --cli "$RUNNER_TEMP/oc" --console "$RUNNER_TEMP/oc-console" \
+          --server "$RUNNER_TEMP/otterio-console-features" --native --expect-relationship-unsupported \
+          --server-source 6f6d0835ddff68020f1491c403b958fade22841f \
+          --server-patch buildscripts/console-server-base.patch \
+          --server-patch buildscripts/console-features-server.patch \
+          --server-patch buildscripts/console-iam-bindings.patch \
+          --output "$RUNNER_TEMP/console-native-https-integration.json"
