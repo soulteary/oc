@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "goToolchain": "1.27.4",
+  "goToolchain": "1.27.5",
   "otterioSDK": "v0.0.0-20261101162506-e9c0318fda00",
   "otterioSource": "e9c0318fda0083caa3904573e44fad148e574517",
   "storageSDK": {
