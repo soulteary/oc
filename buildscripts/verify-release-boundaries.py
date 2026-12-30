@@ -12,6 +12,7 @@ REVIEWED_STORAGE_SDK_SOURCES = {
     'v7.3.2': 'afb5be789cad5dda6c5daeffb227e5ea1724888c',
     'v7.3.3': '70b819202824a55ca4bf8a3e0652f2e5f648ef73',
     'v7.3.4': 'd3b12ac844759f41f5dc091dfdb141c3ce9f297e',
+    'v7.3.6': 'b74a479558fcd39db3b30027e7dc3d8a454051f3',
 }
 
 root = Path(__file__).resolve().parents[1]

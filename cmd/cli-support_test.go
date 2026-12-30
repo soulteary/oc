@@ -345,21 +345,22 @@ func TestCLIArgumentSpellingAndStopping(t *testing.T) {
 }
 
 func TestCLIArgumentsWithoutFlagParsing(t *testing.T) {
-	arguments := []string{" --help", "-1", "--quiet=", "--"}
-	for _, skipParsing := range []bool{false, true} {
-		stopBeforeAnyArgument := 0
-		prototype := &cli.Command{Name: "oc", SkipFlagParsing: skipParsing, Flags: []cli.Flag{&cli.BoolFlag{Name: "quiet"}},
-			Action: commandAction(func(command *cli.Command) error {
-				if !reflect.DeepEqual(command.Args().Slice(), arguments) || command.IsSet("quiet") {
-					t.Fatalf("skipParsing=%v args=%q quiet=%v", skipParsing, command.Args().Slice(), command.IsSet("quiet"))
-				}
-				return nil
-			})}
-		if !skipParsing {
-			prototype.StopOnNthArg = &stopBeforeAnyArgument
-		}
-		if err := runCLIForTest(prototype, arguments...); err != nil {
-			t.Fatalf("skipParsing=%v: %v", skipParsing, err)
+	for _, arguments := range [][]string{{" --help", "-1", "--quiet=", "--"}, {"--", "", "--quiet"}} {
+		for _, skipParsing := range []bool{false, true} {
+			stopBeforeAnyArgument := 0
+			prototype := &cli.Command{Name: "oc", SkipFlagParsing: skipParsing, Flags: []cli.Flag{&cli.BoolFlag{Name: "quiet"}},
+				Action: commandAction(func(command *cli.Command) error {
+					if !reflect.DeepEqual(command.Args().Slice(), arguments) || command.IsSet("quiet") {
+						t.Fatalf("skipParsing=%v args=%q quiet=%v", skipParsing, command.Args().Slice(), command.IsSet("quiet"))
+					}
+					return nil
+				})}
+			if !skipParsing {
+				prototype.StopOnNthArg = &stopBeforeAnyArgument
+			}
+			if err := runCLIForTest(prototype, arguments...); err != nil {
+				t.Fatalf("skipParsing=%v: %v", skipParsing, err)
+			}
 		}
 	}
 }

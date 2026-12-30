@@ -127,9 +127,9 @@ jobs:
 
       - name: Lint on Linux
         if: matrix.os == 'ubuntu-latest'
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
-          version: v2.15.0
+          version: v2.16.0
           args: --timeout=5m
 
   crosscompile:
@@ -524,4 +524,4 @@ jobs:
       - name: Scan current source with the Go vulnerability database
         env:
           GOTOOLCHAIN: local
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...

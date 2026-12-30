@@ -1,6 +1,6 @@
 # CLI framework migration
 
-OC and its pinned OtterIO dependency use `github.com/urfave/cli/v3 v3.14.0`.
+OC and its pinned OtterIO dependency use `github.com/urfave/cli/v3 v3.17.1`.
 The exact module version and OtterIO source revision are recorded in
 [compatibility.json](compatibility.json). The module path, Go toolchain,
 configuration format and storage format remain unchanged.
@@ -109,7 +109,7 @@ before rebuilding an external gateway plugin.
 
 # CLI 框架迁移
 
-OC 和固定版本的 OtterIO 统一采用 `urfave/cli/v3 v3.14.0`。准确模块版本及服务端
+OC 和固定版本的 OtterIO 统一采用 `urfave/cli/v3 v3.17.1`。准确模块版本及服务端
 提交记录在 [compatibility.json](compatibility.json)，Go 版本、模块路径、配置和
 存储格式保持原状。
 

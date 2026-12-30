@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "goToolchain": "1.27.5",
-  "otterioSDK": "v0.0.0-20261101162506-e9c0318fda00",
-  "otterioSource": "e9c0318fda0083caa3904573e44fad148e574517",
+  "otterioSDK": "v0.0.0-20261230073858-80d2d527fed9",
+  "otterioSource": "80d2d527fed926ce075f880c74b0a4af20473f6e",
   "storageSDK": {
     "module": "github.com/soulteary/otterio-sdk/v7",
-    "version": "v7.3.4",
-    "source": "d3b12ac844759f41f5dc091dfdb141c3ce9f297e"
+    "version": "v7.3.6",
+    "source": "b74a479558fcd39db3b30027e7dc3d8a454051f3"
   },
   "otterioKits": {
-    "github.com/soulteary/otterio-kits/crc64nvme": "v1.1.5",
-    "github.com/soulteary/otterio-kits/md5-simd": "v1.2.3"
+    "github.com/soulteary/otterio-kits/crc64nvme": "v1.1.7",
+    "github.com/soulteary/otterio-kits/md5-simd": "v1.2.5"
   },
   "cliFramework": {
     "module": "github.com/urfave/cli/v3",
-    "version": "v3.14.0"
+    "version": "v3.17.1"
   },
   "requiredServerPatches": [],
   "coreDeployments": [

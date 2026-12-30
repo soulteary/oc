@@ -72,11 +72,10 @@ func (lex *commandArgumentLexer) invalid(command *cli.Command, message string) s
 }
 
 func (lex *commandArgumentLexer) scope(command *cli.Command, args []string) []string {
-	if command.SkipFlagParsing {
+	// urfave/cli stops before consuming even a literal "--" at argument zero.
+	// An inserted separator would become an extra positional argument.
+	if command.SkipFlagParsing || (command.StopOnNthArg != nil && *command.StopOnNthArg == 0) {
 		return append([]string(nil), args...)
-	}
-	if command.StopOnNthArg != nil && *command.StopOnNthArg == 0 {
-		return append([]string{"--"}, args...)
 	}
 	var flags, positional []string
 	for i := 0; i < len(args); i++ {
