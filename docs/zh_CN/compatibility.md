@@ -12,7 +12,7 @@ S3 操作使用独立发布的 `github.com/soulteary/otterio-sdk/v7 v7.3.6`，�
 
 发布边界检查将 SDK 版本和完整源码 SHA，与 `buildscripts/verify-release-boundaries.py` 中独立固定、已经审查的标签与源码映射比较。SHA 长度正确并不能证明发布身份。升级 SDK 时，必须先核实已发布标签的源码，再与依赖及兼容清单一起更新该映射；检查本身不访问网络。
 
-服务端 / 管理包与核心集成服务端使用 `github.com/soulteary/otterio v0.0.0-20261230073858-80d2d527fed9`，对应固定远程源码 `80d2d527fed926ce075f880c74b0a4af20473f6e`，不使用本地替换或兼容补丁。管理查询桥接、运行时关闭、HTTP API、账户信息和仅允许新建对象的条件写修复已包含在该源码中。`otterio-*-compat.patch` 与旧核心报告保留为历史证据，不再作为当前环境搭建步骤；独立的可选控制台协议环境见下文。任一依赖更新后都必须重跑验收矩阵，见[开发指南](development.md)和 [CLI 迁移说明](../cli-migration.md)。
+服务端 / 管理包与核心集成服务端使用 `github.com/soulteary/otterio v0.0.0-20261230075822-4eace1e3aebb`，对应固定远程源码 `4eace1e3aebb5e91125f633674a06d36fc86de73`，不使用本地替换或兼容补丁。管理查询桥接、运行时关闭、HTTP API、账户信息和仅允许新建对象的条件写修复已包含在该源码中。`otterio-*-compat.patch` 与旧核心报告保留为历史证据，不再作为当前环境搭建步骤；独立的可选控制台协议环境见下文。任一依赖更新后都必须重跑验收矩阵，见[开发指南](development.md)和 [CLI 迁移说明](../cli-migration.md)。
 
 服务端模块的固定版本用于编译和核心测试。实际部署的服务端与 OC 仍需通过[发布产物配对验收](../console-release-acceptance.md)。当前基线包含 [OtterIO #55](https://github.com/soulteary/otterio/pull/55) 引入的条件复制和条件删除能力。若部署的服务端未同时声明这两项能力，控制台会在复制或删除对象前拒绝重命名。[重命名语义](console.md#重命名)说明部分完成结果与 ETag 的限制。[条件写入验收](development.md#验证条件上传与重命名)单独验证相关行为。
 
@@ -34,7 +34,7 @@ S3 操作使用独立发布的 `github.com/soulteary/otterio-sdk/v7 v7.3.6`，�
 
 ## 可选控制台协议与生命周期环境
 
-核心集成任务使用上述未加补丁的 `80d2d527fed926ce075f880c74b0a4af20473f6e` 固定版本。独立的旧协议安全降级和可选控制台协议环境使用历史源码 `6f6d0835ddff68020f1491c403b958fade22841f`。导出补丁只按文档中的组合应用于该历史源码的可写副本；当前核心固定版本已包含 P3，不应重复应用这些补丁。
+核心集成任务使用上述未加补丁的 `4eace1e3aebb5e91125f633674a06d36fc86de73` 固定版本。独立的旧协议安全降级和可选控制台协议环境使用历史源码 `6f6d0835ddff68020f1491c403b958fade22841f`。导出补丁只按文档中的组合应用于该历史源码的可写副本；当前核心固定版本已包含 P3，不应重复应用这些补丁。
 
 `console-server-base.patch` 独立提供保护性设置与自身改密。其条件生命周期仅支持前缀到期和非当前到期，拒绝转换、标签过滤及到期删除标记规则；已有配置仍可完整读取，普通无条件 S3 行为保留。base 后必须叠加 `lifecycle-storage.patch` 和 `lifecycle-storage-hardening.patch`，才构成当前生命周期部署来源。hardening保留HEAD80已合入的12个storage-class snapshot、覆盖quorum和tier元数据保护源码/测试文件；当前源码未启用独立IAM补丁，不能声称与固定pin core组合全等。
 

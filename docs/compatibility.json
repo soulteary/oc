@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "goToolchain": "1.27.5",
-  "otterioSDK": "v0.0.0-20261230073858-80d2d527fed9",
-  "otterioSource": "80d2d527fed926ce075f880c74b0a4af20473f6e",
+  "otterioSDK": "v0.0.0-20261230075822-4eace1e3aebb",
+  "otterioSource": "4eace1e3aebb5e91125f633674a06d36fc86de73",
   "storageSDK": {
     "module": "github.com/soulteary/otterio-sdk/v7",
     "version": "v7.3.6",

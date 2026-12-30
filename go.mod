@@ -19,7 +19,7 @@ require (
 	github.com/rjeczalik/notify v0.9.3
 	github.com/rs/xid v1.6.0
 	github.com/shirou/gopsutil/v3 v3.24.5
-	github.com/soulteary/otterio v0.0.0-20261230073858-80d2d527fed9
+	github.com/soulteary/otterio v0.0.0-20261230075822-4eace1e3aebb
 	github.com/soulteary/otterio-sdk/v7 v7.3.6
 	github.com/urfave/cli/v3 v3.17.1
 	golang.org/x/net v0.65.0

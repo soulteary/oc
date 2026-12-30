@@ -149,8 +149,8 @@ github.com/shoenig/go-m1cpu v0.2.4 h1:F5esY3x6L2iIxmqHnMZ5afJwXBy573/fwkPgvatExg
 github.com/shoenig/go-m1cpu v0.2.4/go.mod h1:38ReYghj5Sqaa2nPBh2aJAHyFSi2vpTQJLM7TFJRxNM=
 github.com/shoenig/test v1.13.2 h1:SaGxHxg7xkRuKuNtuFmHf0LgNGaAgcBT7HN4WHCKfqU=
 github.com/shoenig/test v1.13.2/go.mod h1:MKmiRyEeuFl8y9PCoThaRDgYQZeWBhRQlH99poXz5LI=
-github.com/soulteary/otterio v0.0.0-20261230073858-80d2d527fed9 h1:x3YU5l9YWTuDABtlAyxCvDVNaFt4MoMYNdN50NGS0Yc=
-github.com/soulteary/otterio v0.0.0-20261230073858-80d2d527fed9/go.mod h1:uiOHl+68HFcic5kGrvx9IVsie3TVRV2XrCByjcxguhI=
+github.com/soulteary/otterio v0.0.0-20261230075822-4eace1e3aebb h1:T4MfTIbPeimG91vfArljzTBgt9gGzgZ0fdpYBXcTpo4=
+github.com/soulteary/otterio v0.0.0-20261230075822-4eace1e3aebb/go.mod h1:uiOHl+68HFcic5kGrvx9IVsie3TVRV2XrCByjcxguhI=
 github.com/soulteary/otterio-kits/crc64nvme v1.1.7 h1:kyr6YjdpjAzW6tgdsKXOocCrlK+E81lGKe/m+sMkeYU=
 github.com/soulteary/otterio-kits/crc64nvme v1.1.7/go.mod h1:jFyZyt3F0zGtwUpdVWsSBWnrrVTjO6t0Mrs9Hecdvqs=
 github.com/soulteary/otterio-kits/md5-simd v1.2.5 h1:xL4Q9r/ycAiKJEaxYvHtPjyXNRMk3b62sm+vgKjvmyI=
